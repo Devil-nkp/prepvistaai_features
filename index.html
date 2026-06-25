@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepVistaAI — 50 Intelligence Modules</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #040C1B;
+      --card:      #0B1526;
+      --border:    rgba(72, 95, 255, 0.14);
+      --primary:   #485FFF;
+      --pg:        rgba(72, 95, 255, 0.25);
+      --cyan:      #00D9F0;
+      --amber:     #FFBA28;
+      --emerald:   #00E8A2;
+      --pink:      #FF3E9D;
+      --violet:    #8A7FFF;
+      --text:      #EDF2FF;
+      --muted:     #5B6B8A;
+      --fd:        'Space Grotesk', sans-serif;
+      --fb:        'Inter', sans-serif;
+      --fm:        'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--fb);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Ambient background ───────────────────── */
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(72,95,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(72,95,255,0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 90%);
+    }
+    .noise {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .ambient {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 55% 42% at 50% -5%, rgba(72,95,255,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 45% 45% at 88% 25%, rgba(0,217,240,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 45% 45% at 8% 60%, rgba(138,127,255,0.05) 0%, transparent 60%);
+    }
+
+    /* ── Sticky toolbar ──────────────────────── */
+    .toolbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.85rem 2.5rem;
+      background: rgba(4, 12, 27, 0.82);
+      backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
+    }
+    .tb-brand {
+      font-family: var(--fd); font-weight: 700; font-size: 1.05rem;
+      display: flex; align-items: center; gap: 0.6rem; color: var(--text);
+    }
+    .tb-gem {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      display: grid; place-items: center; font-size: 0.9rem;
+      box-shadow: 0 0 16px rgba(72,95,255,0.5);
+    }
+    .tb-brand em { color: var(--cyan); font-style: normal; }
+    .tb-meta {
+      font-family: var(--fm); font-size: 0.72rem; color: var(--muted);
+      padding-left: 0.85rem; margin-left: 0.25rem;
+      border-left: 1px solid var(--border);
+    }
+    .tb-toggle {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff; border: none; cursor: pointer;
+      padding: 0.55rem 1.35rem; border-radius: 9px;
+      font-family: var(--fb); font-size: 0.82rem; font-weight: 600;
+      box-shadow: 0 0 20px var(--pg);
+      transition: opacity .2s, transform .2s;
+    }
+    .tb-toggle:hover { transform: translateY(-1px); opacity: 0.9; }
+    .tb-toggle:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    /* ── Page container ──────────────────────── */
+    .page {
+      max-width: 1280px; margin: 0 auto;
+      padding: 0 2.5rem 7rem;
+      position: relative; z-index: 1;
+    }
+
+    /* ── Header ──────────────────────────────── */
+    .page-head {
+      padding: 5rem 0 1rem; text-align: center;
+      max-width: 780px; margin: 0 auto;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(0,217,240,0.08);
+      border: 1px solid rgba(0,217,240,0.25);
+      border-radius: 50px; padding: 0.35rem 1rem;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--cyan); margin-bottom: 1.5rem;
+    }
+    .eyebrow::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan); animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+    .page-title {
+      font-family: var(--fd);
+      font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+      font-weight: 700; letter-spacing: -.025em;
+      line-height: 1.12; margin-bottom: 1.2rem;
+    }
+    .g {
+      background: linear-gradient(110deg, var(--primary) 0%, var(--cyan) 45%, var(--amber) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .page-sub {
+      color: var(--muted); font-size: 1.02rem; line-height: 1.8;
+      max-width: 600px; margin: 0 auto;
+    }
+    .head-hint {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      margin-top: 1.8rem; font-family: var(--fm);
+      font-size: 0.72rem; color: var(--muted); letter-spacing: .04em;
+    }
+    .head-hint span {
+      width: 24px; height: 24px; border-radius: 6px;
+      border: 1px solid var(--border); display: grid; place-items: center;
+      position: relative;
+    }
+    .head-hint span::before, .head-hint span::after {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      background: var(--cyan); border-radius: 2px; transform: translate(-50%,-50%);
+    }
+    .head-hint span::before { width: 10px; height: 1.5px; }
+    .head-hint span::after  { width: 1.5px; height: 10px; }
+
+    /* ── Layer index ─────────────────────────── */
+    .index {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 1rem; margin: 3.2rem 0 4.5rem;
+    }
+    .index-pill {
+      display: block; text-decoration: none;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem 1rem; text-align: center;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+    }
+    .index-pill:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,.36);
+      border-color: var(--pa, var(--primary));
+    }
+    .index-pill:focus-visible { outline: 2px solid var(--pa, var(--primary)); outline-offset: 3px; }
+    .index-ic {
+      width: 48px; height: 48px; border-radius: 13px; margin: 0 auto 0.85rem;
+      display: grid; place-items: center; font-size: 1.4rem;
+    }
+    .index-name { font-family: var(--fd); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .index-count { font-family: var(--fm); font-size: 0.68rem; color: var(--muted); }
+
+    /* ── Layer section ───────────────────────── */
+    .layer { padding: 1.5rem 0 3.5rem; scroll-margin-top: 80px; }
+    .layer-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 1rem; margin-bottom: 2.2rem; padding-bottom: 1.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .layer-badge {
+      display: inline-block; font-family: var(--fm);
+      font-size: 0.66rem; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; padding: 0.3rem 0.8rem;
+      border-radius: 50px; margin-bottom: 0.85rem;
+    }
+    .layer-title {
+      font-family: var(--fd);
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      font-weight: 700; letter-spacing: -.02em; line-height: 1.15;
+    }
+    .layer-count { font-family: var(--fm); color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+
+    /* ── Feature grid ────────────────────────── */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.2rem; align-items: start;
+    }
+
+    /* ── Feature card (expand / shrink) ──────── */
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem;
+      position: relative; overflow: hidden;
+      cursor: pointer; user-select: none;
+      transition: border-color .3s, transform .3s, box-shadow .3s, background .3s;
+    }
+    .feat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; height: 2px; width: 38%;
+      background: linear-gradient(90deg, var(--acc, var(--primary)), transparent);
+      opacity: .8; transition: width .45s cubic-bezier(.4,0,.2,1), opacity .3s;
+    }
+    .feat-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--acc, var(--primary));
+      box-shadow: 0 12px 36px rgba(0,0,0,.34), 0 0 26px var(--accg, var(--pg));
+    }
+    .feat-card:hover::before { width: 70%; }
+    .feat-card:focus-visible { outline: 2px solid var(--acc, var(--primary)); outline-offset: 3px; }
+    .feat-card.expanded {
+      border-color: var(--acc, var(--primary));
+      box-shadow: 0 14px 46px rgba(0,0,0,.42), 0 0 36px var(--accg, var(--pg));
+      background: linear-gradient(160deg, var(--card), rgba(8,16,32,0.55));
+    }
+    .feat-card.expanded::before { width: 100%; opacity: 1; }
+
+    .feat-card.st { --acc: #8A7FFF; --accg: rgba(138,127,255,.14); }
+    .feat-card.pi { --acc: #00D9F0; --accg: rgba(0,217,240,.14); }
+    .feat-card.tp { --acc: #FFBA28; --accg: rgba(255,186,40,.14); }
+    .feat-card.ri { --acc: #00E8A2; --accg: rgba(0,232,162,.14); }
+    .feat-card.ag { --acc: #FF3E9D; --accg: rgba(255,62,157,.14); }
+
+    .feat-top { display: flex; align-items: flex-start; gap: 0.9rem; }
+    .feat-icon {
+      width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 1.25rem;
+      transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+    }
+    .feat-card.expanded .feat-icon { transform: scale(1.08); }
+    .feat-card.st .feat-icon { background: rgba(138,127,255,.12); }
+    .feat-card.pi .feat-icon { background: rgba(0,217,240,.10); }
+    .feat-card.tp .feat-icon { background: rgba(255,186,40,.10); }
+    .feat-card.ri .feat-icon { background: rgba(0,232,162,.10); }
+    .feat-card.ag .feat-icon { background: rgba(255,62,157,.10); }
+
+    .feat-headings { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.28rem; padding-top: 0.1rem; }
+    .feat-num {
+      font-family: var(--fm); font-size: 0.66rem; font-weight: 600;
+      letter-spacing: .06em; color: var(--acc, var(--primary)); opacity: .85;
+    }
+    .feat-name {
+      font-family: var(--fd); font-size: 0.98rem; font-weight: 600;
+      line-height: 1.3; color: var(--text);
+    }
+
+    .feat-toggle {
+      position: relative; width: 28px; height: 28px; border-radius: 8px;
+      border: 1px solid var(--border); flex-shrink: 0;
+      transition: transform .42s cubic-bezier(.34,1.56,.64,1), border-color .3s, background .3s;
+    }
+    .feat-toggle::before, .feat-toggle::after {
+      content: ''; position: absolute; top: 50%; left: 50%;
+      background: var(--acc, var(--primary)); border-radius: 2px;
+      transform: translate(-50%,-50%);
+    }
+    .feat-toggle::before { width: 11px; height: 2px; }
+    .feat-toggle::after  { width: 2px; height: 11px; }
+    .feat-card:hover .feat-toggle { border-color: var(--acc, var(--primary)); }
+    .feat-card.expanded .feat-toggle {
+      transform: rotate(135deg);
+      border-color: var(--acc, var(--primary));
+      background: var(--accg, rgba(72,95,255,.12));
+    }
+
+    .feat-body {
+      overflow: hidden; max-height: 0; opacity: 0;
+      transition: max-height .45s cubic-bezier(.4,0,.2,1), opacity .4s ease;
+    }
+    .feat-body::before {
+      content: ''; display: block; height: 1px; width: 100%;
+      margin: 1rem 0 0.9rem;
+      background: linear-gradient(90deg, var(--acc, var(--primary)), transparent);
+      opacity: .45;
+    }
+    .feat-card.expanded .feat-body { max-height: 340px; opacity: 1; }
+    .feat-desc { font-size: 0.82rem; line-height: 1.7; color: var(--muted); }
+
+    /* Featured finale card (#50) */
+    .feat-featured {
+      grid-column: 1 / -1;
+      background: linear-gradient(145deg, rgba(11,21,38,1) 0%, rgba(28,12,34,0.92) 100%);
+      border-color: rgba(255,62,157,.28);
+    }
+    .feat-featured .feat-icon {
+      background: linear-gradient(135deg, rgba(255,62,157,.18), rgba(255,186,40,.18)) !important;
+    }
+    .feat-featured .feat-name {
+      background: linear-gradient(110deg, #FF3E9D, #FFBA28);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* ── Scroll reveal ───────────────────────── */
+    .rv { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; }
+    .rv.show { opacity: 1; transform: none; }
+    .rv.d1 { transition-delay: .07s; }
+    .rv.d2 { transition-delay: .14s; }
+
+    /* ── Responsive ──────────────────────────── */
+    @media (max-width: 900px) {
+      .toolbar { padding: 0.8rem 1.3rem; }
+      .page { padding: 0 1.3rem 5rem; }
+      .index { grid-template-columns: repeat(3, 1fr); }
+      .tb-meta { display: none; }
+    }
+    @media (max-width: 560px) {
+      .index { grid-template-columns: repeat(2, 1fr); }
+      .feat-grid { grid-template-columns: 1fr; }
+      .layer-head { flex-direction: column; align-items: flex-start; }
+      .page-head { padding-top: 3.5rem; }
+    }
+
+    /* ── Reduced motion ──────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important; scroll-behavior: auto !important;
+      }
+      .rv { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="noise"></div>
+<div class="ambient"></div>
+
+<!-- ── Toolbar ────────────────────────────────── -->
+<header class="toolbar">
+  <div class="tb-brand">
+    <span class="tb-gem">⚡</span>
+    PrepVista<em>AI</em>
+    <span class="tb-meta">50 modules · 5 layers</span>
+  </div>
+  <button class="tb-toggle" id="toggleAll" aria-pressed="false">Expand all</button>
+</header>
+
+<main class="page">
+
+  <!-- ── Header ─────────────────────────────── -->
+  <div class="page-head">
+    <span class="eyebrow">Platform Architecture</span>
+    <h1 class="page-title">Built Across 5 <span class="g">Intelligence Layers</span></h1>
+    <p class="page-sub">
+      Fifty modules working as one placement intelligence ecosystem — from individual
+      student readiness to institution-wide forecasting. Tap any module to expand it.
+    </p>
+    <div class="head-hint"><span aria-hidden="true"></span> Click a card to expand · click again to shrink</div>
+  </div>
+
+  <!-- ── Layer index ────────────────────────── -->
+  <nav class="index" aria-label="Jump to layer">
+    <a class="index-pill rv" href="#students" style="--pa:#8A7FFF">
+      <div class="index-ic" style="background:rgba(138,127,255,.14)">🎓</div>
+      <div class="index-name" style="color:#8A7FFF">Student Layer</div>
+      <div class="index-count">15 modules</div>
+    </a>
+    <a class="index-pill rv d1" href="#intelligence" style="--pa:#00D9F0">
+      <div class="index-ic" style="background:rgba(0,217,240,.12)">📊</div>
+      <div class="index-name" style="color:#00D9F0">Placement Intelligence</div>
+      <div class="index-count">10 modules</div>
+    </a>
+    <a class="index-pill rv d2" href="#tpo" style="--pa:#FFBA28">
+      <div class="index-ic" style="background:rgba(255,186,40,.12)">🏢</div>
+      <div class="index-name" style="color:#FFBA28">TPO Command Suite</div>
+      <div class="index-count">10 modules</div>
+    </a>
+    <a class="index-pill rv d1" href="#recruiters" style="--pa:#00E8A2">
+      <div class="index-ic" style="background:rgba(0,232,162,.12)">🤝</div>
+      <div class="index-name" style="color:#00E8A2">Recruiter Intelligence</div>
+      <div class="index-count">5 modules</div>
+    </a>
+    <a class="index-pill rv d2" href="#agi" style="--pa:#FF3E9D">
+      <div class="index-ic" style="background:rgba(255,62,157,.12)">🚀</div>
+      <div class="index-name" style="color:#FF3E9D">AGI Differentiators</div>
+      <div class="index-count">10 modules</div>
+    </a>
+  </nav>
+
+  <!-- ━━ STUDENT LAYER ━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section class="layer" id="students">
+    <div class="layer-head">
+      <div>
+        <span class="layer-badge" style="background:rgba(138,127,255,.14);color:#8A7FFF">01 — Student Layer</span>
+        <div class="layer-title">From Interview Anxiety to <span style="color:#8A7FFF">Interview Mastery</span></div>
+      </div>
+      <span class="layer-count">15 modules</span>
+    </div>
+    <div class="feat-grid">
+
+      <div class="feat-card st rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🏢</span>
+          <div class="feat-headings"><span class="feat-num">#01</span><h3 class="feat-name">Company-Specific Interview Simulation</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Authentic interview formats for TCS, Infosys, Wipro, Cognizant, Accenture, Capgemini, HCL, Zoho, Amazon, Microsoft, and Google — before the actual day arrives.</p></div>
+      </div>
+
+      <div class="feat-card st rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">💼</span>
+          <div class="feat-headings"><span class="feat-num">#02</span><h3 class="feat-name">Role-Specific Interview Simulation</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Dedicated frameworks for AI/ML, Software, Data Science, Full Stack, Cloud, Cybersecurity, Embedded, VLSI, and DevOps engineering roles.</p></div>
+      </div>
+
+      <div class="feat-card st rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📈</span>
+          <div class="feat-headings"><span class="feat-num">#03</span><h3 class="feat-name">Adaptive Difficulty Engine</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Continuously recalibrates question difficulty in real time — never overwhelming weak students, never boring strong ones.</p></div>
+      </div>
+
+      <div class="feat-card st rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🔍</span>
+          <div class="feat-headings"><span class="feat-num">#04</span><h3 class="feat-name">Technical Deep-Dive Interviews</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Probing follow-up questions until the AI finds the true depth of knowledge. Memorized surface answers cannot hide genuine skill gaps.</p></div>
+      </div>
+
+      <div class="feat-card st rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">💻</span>
+          <div class="feat-headings"><span class="feat-num">#05</span><h3 class="feat-name">AI Coding Interviews</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Live coding rounds covering DSA, problem-solving, debugging, and optimization — modeled exactly on how top recruiters evaluate engineers.</p></div>
+      </div>
+
+      <div class="feat-card st rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🏗️</span>
+          <div class="feat-headings"><span class="feat-num">#06</span><h3 class="feat-name">System Design Interviews</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Advanced preparation covering scalable systems, database design, API architecture, and cloud-native patterns for senior-level readiness.</p></div>
+      </div>
+
+      <div class="feat-card st rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📄</span>
+          <div class="feat-headings"><span class="feat-num">#07</span><h3 class="feat-name">Resume-Based Dynamic Interviews</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">AI extracts questions from each student's own projects, internships, skills, and certifications — making every session uniquely personal.</p></div>
+      </div>
+
+      <div class="feat-card st rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🗂️</span>
+          <div class="feat-headings"><span class="feat-num">#08</span><h3 class="feat-name">AI Portfolio Evaluation</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Automated review of GitHub, projects, resume, and LinkedIn profile — with concrete, ranked improvement recommendations.</p></div>
+      </div>
+
+      <div class="feat-card st rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🗣️</span>
+          <div class="feat-headings"><span class="feat-num">#09</span><h3 class="feat-name">Communication Intelligence</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Real-time measurement of clarity, grammar, vocabulary range, confidence markers, and fluency across every spoken and written response.</p></div>
+      </div>
+
+      <div class="feat-card st rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📹</span>
+          <div class="feat-headings"><span class="feat-num">#10</span><h3 class="feat-name">Video Body Language Analysis</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Computer vision analysis of eye contact, facial expressions, posture, and speaking pace — coaching the non-verbal presence interviewers notice first.</p></div>
+      </div>
+
+      <div class="feat-card st rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">⚡</span>
+          <div class="feat-headings"><span class="feat-num">#11</span><h3 class="feat-name">Stress Interview Mode</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Simulates aggressive interviewers, time pressure, and curveball pivots — building the psychological resilience needed for high-stakes panels.</p></div>
+      </div>
+
+      <div class="feat-card st rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">👤</span>
+          <div class="feat-headings"><span class="feat-num">#12</span><h3 class="feat-name">HR Round Simulation</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Comprehensive behavioral and situational interview practice with AI scenarios that mirror actual recruiter HR screening rounds.</p></div>
+      </div>
+
+      <div class="feat-card st rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">👥</span>
+          <div class="feat-headings"><span class="feat-num">#13</span><h3 class="feat-name">Group Discussion Simulator</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Multiple AI participants engage in structured GD sessions — letting students practice viewpoint defense and collaborative discussion at scale.</p></div>
+      </div>
+
+      <div class="feat-card st rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🎯</span>
+          <div class="feat-headings"><span class="feat-num">#14</span><h3 class="feat-name">Mock Assessment Center</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Full-cycle placement simulation combining aptitude, communication, technical, HR, and GD into one comprehensive readiness event.</p></div>
+      </div>
+
+      <div class="feat-card st rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🗺️</span>
+          <div class="feat-headings"><span class="feat-num">#15</span><h3 class="feat-name">Personalized Improvement Roadmap</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">AI-generated daily improvement plans that adapt based on live performance data — keeping every student on a purposeful, measurable path forward.</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ━━ PLACEMENT INTELLIGENCE ━━━━━━━━━━━━━ -->
+  <section class="layer" id="intelligence">
+    <div class="layer-head">
+      <div>
+        <span class="layer-badge" style="background:rgba(0,217,240,.12);color:#00D9F0">02 — Placement Intelligence</span>
+        <div class="layer-title">Data That Drives <span style="color:#00D9F0">Placement Decisions</span></div>
+      </div>
+      <span class="layer-count">10 modules</span>
+    </div>
+    <div class="feat-grid">
+
+      <div class="feat-card pi rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">⭐</span>
+          <div class="feat-headings"><span class="feat-num">#16</span><h3 class="feat-name">Placement Readiness Score</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">A single, unified readiness index synthesizing technical, communication, aptitude, and behavioral performance into one actionable number per student.</p></div>
+      </div>
+
+      <div class="feat-card pi rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🏆</span>
+          <div class="feat-headings"><span class="feat-num">#17</span><h3 class="feat-name">Company Readiness Score</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Company-specific percentages — "TCS: 88%, Wipro: 74%, Infosys: 82%" — so students know exactly where they stand with each recruiter before interviews begin.</p></div>
+      </div>
+
+      <div class="feat-card pi rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📌</span>
+          <div class="feat-headings"><span class="feat-num">#18</span><h3 class="feat-name">Role Readiness Score</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Role-specific readiness scores across Software Engineer, AI Engineer, Data Scientist, and 7+ other target roles — enabling precise, data-driven career targeting.</p></div>
+      </div>
+
+      <div class="feat-card pi rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🎲</span>
+          <div class="feat-headings"><span class="feat-num">#19</span><h3 class="feat-name">Placement Probability Prediction</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Predicts the statistical likelihood of each student securing placement before a single recruiter visit is scheduled — enabling fully proactive intervention.</p></div>
+      </div>
+
+      <div class="feat-card pi rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">💰</span>
+          <div class="feat-headings"><span class="feat-num">#20</span><h3 class="feat-name">Package Prediction Engine</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Data-driven salary range prediction grounded in student performance metrics, skill profile, and historical placement data from comparable cohorts.</p></div>
+      </div>
+
+      <div class="feat-card pi rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🔎</span>
+          <div class="feat-headings"><span class="feat-num">#21</span><h3 class="feat-name">Skill Gap Detection</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Pinpoints the precise missing skills standing between a student and their target company or role — eliminating guesswork from every training plan.</p></div>
+      </div>
+
+      <div class="feat-card pi rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">⚠️</span>
+          <div class="feat-headings"><span class="feat-num">#22</span><h3 class="feat-name">Early Risk Identification</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Detects students trending toward non-placement months before recruitment begins — giving TPOs time to intervene when it can still make a difference.</p></div>
+      </div>
+
+      <div class="feat-card pi rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🧭</span>
+          <div class="feat-headings"><span class="feat-num">#23</span><h3 class="feat-name">AI Career Recommendation Engine</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Analyzes each student's strengths, performance patterns, and market demand to suggest the most suitable and highest-potential career trajectory.</p></div>
+      </div>
+
+      <div class="feat-card pi rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📋</span>
+          <div class="feat-headings"><span class="feat-num">#24</span><h3 class="feat-name">Student Ranking Engine</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Department-wise and college-wide performance rankings that surface top talent and create healthy competitive motivation across the cohort.</p></div>
+      </div>
+
+      <div class="feat-card pi rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🌍</span>
+          <div class="feat-headings"><span class="feat-num">#25</span><h3 class="feat-name">Industry Benchmarking</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Compares cohort performance against national industry standards — giving institutions an honest, quantified picture of exactly where they stand in the landscape.</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ━━ TPO COMMAND SUITE ━━━━━━━━━━━━━━━━━━ -->
+  <section class="layer" id="tpo">
+    <div class="layer-head">
+      <div>
+        <span class="layer-badge" style="background:rgba(255,186,40,.12);color:#FFBA28">03 — TPO Command Suite</span>
+        <div class="layer-title">Run Placements Like a <span style="color:#FFBA28">War Room</span></div>
+      </div>
+      <span class="layer-count">10 modules</span>
+    </div>
+    <div class="feat-grid">
+
+      <div class="feat-card tp rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🖥️</span>
+          <div class="feat-headings"><span class="feat-num">#26</span><h3 class="feat-name">Placement Command Center</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">A centralized dashboard putting every placement metric, student status, and upcoming recruiter in one clear, always-actionable view.</p></div>
+      </div>
+
+      <div class="feat-card tp rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🏫</span>
+          <div class="feat-headings"><span class="feat-num">#27</span><h3 class="feat-name">Department Readiness Analytics</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Real-time readiness intelligence for CSE, ECE, EEE, Mechanical, Civil, and MBA departments — enabling targeted inter-department interventions.</p></div>
+      </div>
+
+      <div class="feat-card tp rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📅</span>
+          <div class="feat-headings"><span class="feat-num">#28</span><h3 class="feat-name">Company Preparation Dashboard</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Shows exactly how prepared the cohort is for each upcoming recruiter — so TPOs can sequence targeted prep sessions with maximum impact.</p></div>
+      </div>
+
+      <div class="feat-card tp rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📡</span>
+          <div class="feat-headings"><span class="feat-num">#29</span><h3 class="feat-name">Placement Forecast Dashboard</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Predicts placement percentage, expected offer count, and trend direction for the entire season — before a single interview is conducted.</p></div>
+      </div>
+
+      <div class="feat-card tp rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🚨</span>
+          <div class="feat-headings"><span class="feat-num">#30</span><h3 class="feat-name">At-Risk Student Dashboard</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Automatically surfaces students with highest non-placement risk, so TPO attention and resources flow exactly where they are most needed.</p></div>
+      </div>
+
+      <div class="feat-card tp rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">💡</span>
+          <div class="feat-headings"><span class="feat-num">#31</span><h3 class="feat-name">Intervention Recommendation Engine</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">AI prescribes specific trainings, workshops, and certifications for each at-risk student — removing guesswork from every coaching decision.</p></div>
+      </div>
+
+      <div class="feat-card tp rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📊</span>
+          <div class="feat-headings"><span class="feat-num">#32</span><h3 class="feat-name">Executive Placement Reports</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Auto-generated, presentation-ready reports for Principals and Management — quantifying placement progress without a single hour of manual compilation.</p></div>
+      </div>
+
+      <div class="feat-card tp rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🎓</span>
+          <div class="feat-headings"><span class="feat-num">#33</span><h3 class="feat-name">Accreditation Support Reports</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Pre-structured evidence reports aligned with NBA, NAAC, and Autonomous review requirements — making accreditation documentation effortless.</p></div>
+      </div>
+
+      <div class="feat-card tp rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🎯</span>
+          <div class="feat-headings"><span class="feat-num">#34</span><h3 class="feat-name">Outcome-Based Education Analytics</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Automatically maps placement outcomes to Program Educational Objectives — providing continuous OBE compliance evidence throughout the year.</p></div>
+      </div>
+
+      <div class="feat-card tp rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📆</span>
+          <div class="feat-headings"><span class="feat-num">#35</span><h3 class="feat-name">Placement Improvement Tracking</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Month-on-month growth measurement that quantifies the ROI of every training initiative — transforming placement management into an evidence-based practice.</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ━━ RECRUITER INTELLIGENCE ━━━━━━━━━━━━━ -->
+  <section class="layer" id="recruiters">
+    <div class="layer-head">
+      <div>
+        <span class="layer-badge" style="background:rgba(0,232,162,.1);color:#00E8A2">04 — Recruiter Intelligence</span>
+        <div class="layer-title">Know What <span style="color:#00E8A2">Recruiters Want</span> Before They Ask</div>
+      </div>
+      <span class="layer-count">5 modules</span>
+    </div>
+    <div class="feat-grid">
+
+      <div class="feat-card ri rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🤖</span>
+          <div class="feat-headings"><span class="feat-num">#36</span><h3 class="feat-name">Recruiter Digital Twins</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">AI-simulated recruiter personalities that mirror the actual hiring behavior, interview style, and evaluation criteria of each target company.</p></div>
+      </div>
+
+      <div class="feat-card ri rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📉</span>
+          <div class="feat-headings"><span class="feat-num">#37</span><h3 class="feat-name">Hiring Pattern Analyzer</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Models each company's historical hiring patterns — uncovering the hidden preferences and selection signals that actually drive offer decisions.</p></div>
+      </div>
+
+      <div class="feat-card ri rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📡</span>
+          <div class="feat-headings"><span class="feat-num">#38</span><h3 class="feat-name">Company Skill Demand Tracker</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Monitors emerging and declining skill requirements across all hiring companies — ensuring preparation stays ahead of market shifts, not behind them.</p></div>
+      </div>
+
+      <div class="feat-card ri rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🔮</span>
+          <div class="feat-headings"><span class="feat-num">#39</span><h3 class="feat-name">Campus Hiring Forecasting</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Predicts future campus visit likelihood and headcount requirements — enabling TPOs to build recruiter relationships ahead of demand.</p></div>
+      </div>
+
+      <div class="feat-card ri rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🔗</span>
+          <div class="feat-headings"><span class="feat-num">#40</span><h3 class="feat-name">Company Success Correlation</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Reveals which exact student attributes most strongly predicted selection at each company — grounding next year's preparation in scientific evidence.</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ━━ AGI DIFFERENTIATORS ━━━━━━━━━━━━━━━━ -->
+  <section class="layer" id="agi">
+    <div class="layer-head">
+      <div>
+        <span class="layer-badge" style="background:rgba(255,62,157,.1);color:#FF3E9D">05 — AGI Differentiators</span>
+        <div class="layer-title">Beyond Software. <span style="background:linear-gradient(90deg,#FF3E9D,#FFBA28);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Pure Intelligence.</span></div>
+      </div>
+      <span class="layer-count">10 modules</span>
+    </div>
+    <div class="feat-grid">
+
+      <div class="feat-card ag rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🧠</span>
+          <div class="feat-headings"><span class="feat-num">#41</span><h3 class="feat-name">AI Placement Copilot</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Ask "Which students are TCS-ready?" and receive an instant ranked answer. Natural language access to every piece of placement intelligence on the platform.</p></div>
+      </div>
+
+      <div class="feat-card ag rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📐</span>
+          <div class="feat-headings"><span class="feat-num">#42</span><h3 class="feat-name">AI Department Advisor</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Advises HODs on cohort readiness, benchmark gaps, and the highest-impact actions available to improve departmental placement outcomes this season.</p></div>
+      </div>
+
+      <div class="feat-card ag rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🏛️</span>
+          <div class="feat-headings"><span class="feat-num">#43</span><h3 class="feat-name">AI Principal Dashboard</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Institution-level placement intelligence in one view — giving Principals the real-time trajectory data they need for board-level conversations.</p></div>
+      </div>
+
+      <div class="feat-card ag rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">⚡</span>
+          <div class="feat-headings"><span class="feat-num">#44</span><h3 class="feat-name">AI Virtual Hiring Fair</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Thousands of AI interviews running in parallel — enabling mass placement preparation and assessment events without any physical logistics overhead.</p></div>
+      </div>
+
+      <div class="feat-card ag rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🛒</span>
+          <div class="feat-headings"><span class="feat-num">#45</span><h3 class="feat-name">AI Recruiter Marketplace</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Companies directly access ranked, verified top performers — creating a demand-driven talent pipeline that operates far beyond traditional campus visits.</p></div>
+      </div>
+
+      <div class="feat-card ag rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">💎</span>
+          <div class="feat-headings"><span class="feat-num">#46</span><h3 class="feat-name">AI Talent Discovery Engine</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Automatically surfaces high-potential students who would otherwise be overlooked — ensuring hidden talent is identified and nurtured before it's lost.</p></div>
+      </div>
+
+      <div class="feat-card ag rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🌐</span>
+          <div class="feat-headings"><span class="feat-num">#47</span><h3 class="feat-name">Placement Digital Twin of College</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">A complete digital simulation of the placement season — run it before it starts to model outcomes, stress-test strategies, and optimize before the stakes are real.</p></div>
+      </div>
+
+      <div class="feat-card ag rv d1" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">📅</span>
+          <div class="feat-headings"><span class="feat-num">#48</span><h3 class="feat-name">Multi-Year Placement Prediction</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Forecasts placement trends 1–3 years ahead using enrollment data, market signals, and historical patterns — transforming placement from reactive to truly strategic.</p></div>
+      </div>
+
+      <div class="feat-card ag rv d2" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">💹</span>
+          <div class="feat-headings"><span class="feat-num">#49</span><h3 class="feat-name">Placement ROI Engine</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">Quantifies the measurable impact of every training program and initiative on actual placement outcomes — making every rupee of investment fully accountable.</p></div>
+      </div>
+
+      <div class="feat-card ag feat-featured rv" role="button" tabindex="0" aria-expanded="false">
+        <div class="feat-top">
+          <span class="feat-icon">🚀</span>
+          <div class="feat-headings"><span class="feat-num">#50</span><h3 class="feat-name">Institutional Placement Intelligence Platform</h3></div>
+          <span class="feat-toggle" aria-hidden="true"></span>
+        </div>
+        <div class="feat-body"><p class="feat-desc">The complete vision. Not just conducting interviews — but predicting, improving, measuring, benchmarking, forecasting, and optimizing the entire placement strategy of an institution. This is the layer that transforms PrepVistaAI from a ₹1 lakh tool into the strategic platform colleges cannot operate without.</p></div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // ── Expand / shrink ───────────────────────────
+  const cards = Array.from(document.querySelectorAll('.feat-card'));
+  const allBtn = document.getElementById('toggleAll');
+
+  function syncAllLabel() {
+    const allOpen = cards.length > 0 && cards.every(c => c.classList.contains('expanded'));
+    allBtn.textContent = allOpen ? 'Collapse all' : 'Expand all';
+    allBtn.setAttribute('aria-pressed', String(allOpen));
+  }
+
+  cards.forEach(card => {
+    const toggle = () => {
+      const open = card.classList.toggle('expanded');
+      card.setAttribute('aria-expanded', String(open));
+      syncAllLabel();
+    };
+    card.addEventListener('click', toggle);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+
+  allBtn.addEventListener('click', () => {
+    const open = !cards.every(c => c.classList.contains('expanded'));
+    cards.forEach(c => {
+      c.classList.toggle('expanded', open);
+      c.setAttribute('aria-expanded', String(open));
+    });
+    syncAllLabel();
+  });
+
+  // ── Scroll reveal ─────────────────────────────
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('show'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.06 });
+  document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
